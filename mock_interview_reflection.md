@@ -1,32 +1,32 @@
-# Mock Interview Reflection
+# Mock Interview Reflection — Brian Kipkemoi
 
 ---
 
 ## Interview Details
 
-- **Interviewer:** [Name of peer / mentor — e.g., "Jane Doe, fellow PLP cohort member"]
-- **Date:** [e.g., "30 May 2025"]
-- **Format:** 20-minute video call covering technical and behavioural questions
+- **Interviewer:** [Name of peer / mentor — e.g., a fellow PLP cohort member or your Code Base Solutions colleague]
+- **Date:** [e.g., 30 May 2025]
+- **Format:** 20-minute session covering technical and behavioural questions
 
 ---
 
 ## What Went Well
 
-1. **Clear structure on behavioural answers** — I remembered to use the STAR framework and kept each story under two minutes. My interviewer said the Results part was concrete and easy to follow.
+1. **Structured behavioural answers** — I used the STAR framework consistently and kept each story under two minutes. My real-world examples (Student President crisis, capstone data cleaning) gave the answers concrete credibility.
 
-2. **Confident SQL explanation** — When asked to explain a JOIN, I used a real-world example (customers and orders) instead of just a definition, which made the concept land well.
+2. **Confident SQL and API knowledge** — My background building the Student Management System and Campus Election System meant I could answer JOIN and database questions with working examples rather than just definitions.
 
-3. **Composure under uncertainty** — When asked a question I was not fully sure about (the p-value question), I said "let me think through this step by step" rather than guessing, which kept the answer structured even if imperfect.
+3. **Composure when uncertain** — When asked a question I was not immediately sure about, I said "let me think through this step by step" rather than guessing, which kept the answer structured even where the detail was not perfect.
 
 ---
 
 ## What I Will Improve
 
-1. **Speed on technical definitions** — I took too long to get to the point on the "mean vs. median" question. I need to lead with the one-sentence answer, then add the example, not the other way around.
+1. **Lead with the answer, then the example** — I tend to build up to my point with context first. Interviewers for analyst roles want the direct answer in the first sentence, with the example supporting it. I need to invert this habit.
 
-2. **Depth on tools** — I mentioned pandas but could not immediately recall the exact method for forward-filling time-series gaps. I need to drill common pandas and SQL syntax so I can recall it without hesitation.
+2. **Faster recall of pandas syntax** — I described what I would do with missing data correctly but hesitated on the exact method name (`df.fillna()` vs `df.replace()`). I need to drill core pandas and SQL syntax until recall is instant.
 
-3. **Asking clarifying questions** — On the "sudden sales drop" question I jumped straight into my framework. A stronger response would have started by asking "Is this a live production issue or a retrospective analysis?" to show I think about context before diving in.
+3. **Ask a clarifying question before diving in** — On open-ended questions like "investigate a sales drop," I should start by asking one scoping question ("Is this live or retrospective?") to show analytical thinking before launching into a framework.
 
 ---
 
@@ -34,11 +34,11 @@
 
 | Week | Action | Success Metric |
 |------|--------|----------------|
-| This week | Re-read and recite answers to all five technical questions until I can answer each in under 90 seconds | Can answer cold without notes |
-| This week | Write out 3 more STAR stories from my weekly assignments | Stories drafted in `interview_prep.md` |
-| Next week | Do a second 20-minute mock interview, this time with a different peer or via an AI mock-interview tool | Complete session and note new feedback |
+| This week | Recite all five technical answers aloud until each lands in under 90 seconds without notes | Can answer cold, no hesitation |
+| This week | Write one additional STAR story drawn from the Campus Election System project | Story added to `interview_prep.md` |
+| Next week | Complete a second 20-minute mock interview with a different peer or via an AI mock-interview tool | Session completed, new feedback noted |
 | Next week | Solve 5 SQL exercises on HackerRank focusing on JOINs and aggregations | 5 exercises completed and reviewed |
-| Ongoing | Review one pandas documentation page per day (e.g., `groupby`, `merge`, `resample`) | Weekly review of a short cheat-sheet |
+| Ongoing | Review one pandas documentation page per day (`groupby`, `merge`, `resample`, `pivot_table`, `fillna`) | Weekly self-quiz on a short cheat-sheet |
 
 ---
 

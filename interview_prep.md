@@ -1,4 +1,4 @@
-# Interview Preparation
+# Interview Preparation — Brian Kipkemoi
 
 ---
 
@@ -11,12 +11,12 @@ A `LEFT JOIN` returns **all rows from the left table** and the matching rows fro
 **Example:**
 
 ```sql
-SELECT customers.name, orders.order_id
-FROM customers
-LEFT JOIN orders ON customers.id = orders.customer_id;
+SELECT students.name, grades.score
+FROM students
+LEFT JOIN grades ON students.id = grades.student_id;
 ```
 
-This returns every customer — even those who have never placed an order. It is useful when you need to find records in one table that have no corresponding record in another, for example identifying customers who have never purchased.
+This returns every student — even those with no grade record yet. I used this pattern in my Student Management System to list all enrolled students alongside their grades, ensuring students without graded assessments still appeared in the report rather than being silently excluded.
 
 ---
 
@@ -24,13 +24,13 @@ This returns every customer — even those who have never placed an order. It is
 
 My approach depends on the volume and cause of missingness:
 
-1. **Understand why data is missing** — is it random, or is there a pattern (e.g., a sensor that failed for a specific period)?
+1. **Understand why data is missing** — is it random, or is there a pattern (e.g., a field that was never collected for older records)?
 2. **Assess the scale** — if fewer than 5% of rows are affected, dropping them is usually safe.
-3. **Impute when appropriate** — use the mean or median for numerical columns with roughly symmetric distributions; use the mode for categorical columns. For time-series data, forward-fill or interpolation is often better.
+3. **Impute when appropriate** — use the mean or median for numerical columns; use the mode for categorical columns. For time-series data, forward-fill or interpolation is often better.
 4. **Flag imputed values** — add a boolean indicator column so downstream analysis can distinguish real from imputed data.
 5. **Document decisions** — record what was done and why in the analysis notebook.
 
-In Python I typically use `pandas` (`df.isna().sum()`, `df.fillna()`, `df.dropna()`) and always check that imputation does not introduce bias.
+In Python I use `pandas`: `df.isna().sum()` to profile gaps, `df.fillna()` to impute, and `df.dropna()` when rows are too sparse to salvage. During my PLP capstone I reduced missing values in a 10,000-row transactions dataset from 18% to under 2% using this process.
 
 ---
 
@@ -38,10 +38,10 @@ In Python I typically use `pandas` (`df.isna().sum()`, `df.fillna()`, `df.dropna
 
 | Measure | Use when… |
 |---------|-----------|
-| **Mean** | The distribution is roughly symmetric and has no extreme outliers. Example: average test scores in a class. |
-| **Median** | The distribution is skewed or contains outliers. Example: household income, house prices, or response times. |
+| **Mean** | The distribution is roughly symmetric with no extreme outliers. Example: average test scores. |
+| **Median** | The distribution is skewed or contains outliers. Example: salaries, house prices, transaction amounts. |
 
-The classic illustration: if nine people earn KES 30,000/month and one earns KES 3,000,000/month, the mean is ~KES 327,000 — misleading. The median (KES 30,000) accurately describes the typical person.
+A concrete example: in my retail sales analysis, average transaction value was skewed by a handful of bulk orders. The mean suggested a healthy spend per customer, but the median revealed that most customers were spending far less. Using the median gave the business a more accurate picture of typical behaviour.
 
 ---
 
@@ -49,9 +49,9 @@ The classic illustration: if nine people earn KES 30,000/month and one earns KES
 
 A **p-value** is the probability of observing results at least as extreme as those in your sample, *assuming the null hypothesis is true*.
 
-- A small p-value (commonly < 0.05) suggests the observed result is unlikely under the null hypothesis, giving evidence to reject it.
-- It does **not** mean the probability that the null hypothesis is true, nor does it measure the size or practical importance of an effect.
-- Always pair p-values with effect sizes and confidence intervals to judge practical significance.
+- A small p-value (conventionally < 0.05) suggests the observed result is unlikely under the null hypothesis, providing evidence to reject it.
+- It does **not** mean the probability that the null hypothesis is true, and it does not measure the size or practical importance of an effect.
+- I always pair p-values with effect sizes and confidence intervals to judge whether a statistically significant result is also practically meaningful for the business.
 
 ---
 
@@ -59,12 +59,14 @@ A **p-value** is the probability of observing results at least as extreme as tho
 
 I follow a structured diagnostic approach:
 
-1. **Confirm the signal** — verify the drop in multiple systems (database, BI tool) to rule out a reporting error or pipeline failure.
-2. **Define the scope** — when did it start? Is it all products, regions, or channels, or just a subset?
+1. **Confirm the signal** — verify the drop in multiple systems (database, BI dashboard) to rule out a reporting error or pipeline failure.
+2. **Define the scope** — when did it start exactly? Is it all products, regions, or channels, or just a subset?
 3. **Segment and drill down** — break the metric by product category, geography, customer segment, and channel to isolate where the drop lives.
-4. **Look for external factors** — check for public holidays, competitor activity, marketing calendar gaps, or macroeconomic events around the same time.
+4. **Look for external factors** — public holidays, competitor activity, marketing calendar gaps, or macroeconomic events around the same date.
 5. **Inspect internal changes** — deployments, pricing changes, promotional end-dates, inventory issues, or payment-gateway problems.
-6. **Quantify and present** — build a summary table showing the before/after change by segment, and frame a clear hypothesis with supporting evidence for the stakeholder.
+6. **Quantify and present** — build a summary table showing the before/after change by segment and frame a clear hypothesis with supporting evidence.
+
+I applied this approach in my PLP retail sales analysis when weekend revenue was lower than expected despite higher foot traffic — drilling down revealed the basket size was 22% smaller on weekends, which pointed to a browsing vs. restocking behaviour difference rather than a true sales problem.
 
 ---
 
@@ -72,22 +74,22 @@ I follow a structured diagnostic approach:
 
 ### Story 1 — Dealing with messy, incomplete data
 
-**Situation:** During my capstone project I was analysing a dataset of over 10,000 mobile-money transactions. When I loaded the data I discovered that roughly 18% of the `customer_age` column was missing and several transaction amounts had been recorded as negative numbers due to a data-entry error.
+**Situation:** During my PLP capstone project I was analysing a dataset of over 10,000 mobile-money transactions. When I loaded the data I found that roughly 18% of the `customer_age` column was missing and several transaction amounts were recorded as negative numbers due to a data-entry error.
 
 **Task:** I needed clean, reliable data before I could perform any segmentation or build summary statistics for the final report.
 
-**Action:** I first ran `df.isna().sum()` and `df.describe()` to profile every column. For the missing ages I cross-referenced a secondary user-registration table using a `LEFT JOIN` in SQL to recover about half the missing values. The remaining gaps I imputed with the median age and flagged them with a boolean column `age_imputed`. For negative amounts I investigated the source and found they were refunds coded incorrectly; I took their absolute values and added a `transaction_type = 'refund'` label.
+**Action:** I ran `df.isna().sum()` and `df.describe()` to profile every column. For the missing ages I cross-referenced a secondary user-registration table using a SQL `LEFT JOIN` to recover about half the missing values. The remaining gaps I imputed with the median age and flagged them with a boolean column `age_imputed`. For negative amounts I investigated the source, confirmed they were refunds coded incorrectly, took their absolute values, and added a `transaction_type = 'refund'` label.
 
-**Result:** The cleaned dataset reduced missing values from 18% to under 2% and eliminated all invalid amounts. The segmentation analysis I built on top of it was used to identify a customer cohort with 40% higher average transaction value, which the product team used to design a targeted loyalty promotion.
+**Result:** The cleaned dataset reduced missing values from 18% to under 2% and eliminated all invalid amounts. The segmentation analysis I built on top of it identified a customer cohort with 40% higher average transaction value, which the product team used as the basis for a targeted loyalty promotion.
 
 ---
 
-### Story 2 — Communicating a finding to a non-technical stakeholder
+### Story 2 — Leading under pressure as Student President
 
-**Situation:** During Week 4 of the PLP programme I completed an exploratory analysis of a retail sales dataset. My manager (a non-technical business owner) needed to understand why weekend revenue was consistently lower than weekday revenue despite higher foot traffic.
+**Situation:** In my role as Student President at KISE (2025–2026), a scheduled end-of-semester event for 500+ students fell into crisis two days before the date when the main venue cancelled due to a double-booking.
 
-**Task:** I had to translate a statistical finding — that average basket size on weekends was 22% smaller — into a recommendation the business owner could act on.
+**Task:** As president I was responsible for either finding an alternative solution within 48 hours or communicating a cancellation to the student body — neither of which was acceptable without exhausting every option first.
 
-**Action:** I built a single-page visual summary in Power BI with two charts: one showing daily revenue vs. foot-traffic side by side, and another showing the distribution of basket sizes by day of week. I removed all jargon from the annotations and wrote a plain-English conclusion: "More people visit on weekends but they buy fewer items per trip — likely because they browse rather than restock." I then proposed two actionable tests: a weekend bundle promotion and repositioning high-margin impulse items near the checkout.
+**Action:** I immediately convened an emergency meeting with the student council and split responsibilities: one team contacted three alternative venues on campus, another updated the event schedule to work in a smaller space by splitting the programme into two sessions, and I personally liaised with the administration to expedite approval for the backup venue. I kept students informed with a brief, honest update posted on the student noticeboard and WhatsApp group, explaining the situation and confirming we were resolving it.
 
-**Result:** The business owner immediately approved a trial bundle promotion for the following weekend. After two weeks, weekend average basket size increased by 9%, a result we tracked in the same Power BI dashboard I had built.
+**Result:** We secured a backup venue within 24 hours, restructured the event into two back-to-back sessions, and ran the programme on schedule. Attendance was 90% of the original target. The experience reinforced the value of delegating clearly and communicating transparently under pressure — skills I bring directly into collaborative engineering and analytics teams.
